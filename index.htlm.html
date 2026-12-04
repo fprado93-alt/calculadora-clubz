@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora Clubz SP5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Plus+Jakarta+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: balcão de loja, direto, animado, sem enrolação
+   IDEA: o ticket/cartão do Clubz que o vendedor mostra ao cliente
+   PICTURE: resultado grande + cartela de 12 parcelas sendo carimbadas
+   COLOUR and TYPE: azul Petz dominante, branco, amarelo de destaque; Lilita One nos números, Jakarta no texto
+   LAYOUT: valor da compra em cima, resultado logo abaixo, frase pronta e tabela rápida */
+:root{color-scheme:light dark;--bg:light-dark(#eef3fa,#0b1a2e);--card:light-dark(#fff,#13284a);--ink:light-dark(#0d1b2e,#eef3fa);--mut:light-dark(#4d5f78,#a9b9d0);--blue:#1757a6;--deep:#0e3d7a;--yel:#ffd23f;--line:light-dark(#d6e0ee,#25406b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px 40px}
+.num{font-family:"Lilita One","Arial Black",sans-serif;font-weight:400;letter-spacing:.01em}
+button,input{font:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--blue);color:#fff;padding:20px 16px 72px}
+.top .in{max-width:760px;margin:0 auto}
+.logo{display:inline-block;font-family:"Lilita One",sans-serif;font-size:34px;line-height:1;color:#fff;-webkit-text-stroke:2px #0d1b2e;paint-order:stroke fill;text-shadow:3px 3px 0 #0d1b2e}
+.top p{margin:6px 0 0;opacity:.9;font-size:15px}
+</style>
+<header class="top"><div class="in">
+  <span class="logo">CLUBZ</span>
+  <p>Calculadora de vendas · Distrito SP5</p>
+</div></header>
+
+<style>
+.card{background:var(--card);border-radius:20px;box-shadow:0 10px 30px rgba(10,40,90,.14);padding:20px}
+.main{margin-top:-56px}
+.lvl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:18px}
+.lvl button{min-height:56px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:14px;cursor:pointer;padding:6px 4px;line-height:1.2}
+.lvl button b{display:block;font-size:15px}
+.lvl button span{font-size:13px;color:var(--mut)}
+.lvl button[aria-pressed=true]{border-color:var(--blue);background:var(--blue);color:#fff}
+.lvl button[aria-pressed=true] span{color:#dbe7f7}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+.money{display:flex;align-items:center;border:2px solid var(--line);border-radius:14px;padding:0 14px;background:var(--bg)}
+.money:focus-within{border-color:var(--blue)}
+.money span{font-weight:800;color:var(--mut);font-size:22px}
+.money input{border:0;background:transparent;color:var(--ink);font-size:34px;font-family:"Lilita One",sans-serif;width:100%;padding:8px 8px;outline:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;font-weight:600}
+.chips button:focus-visible,.lvl button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.bt{margin-top:14px}
+.bt .money input{font-size:22px}
+.hint{font-size:13px;color:var(--mut);margin-top:4px}
+</style>
+<main class="wrap">
+<section class="card main">
+  <div class="lvl" id="lvl" role="group" aria-label="Nível do Clubz"></div>
+
+  <label for="val">Valor da compra em produtos</label>
+  <div class="money"><span>R$</span><input id="val" inputmode="decimal" autocomplete="off" value="100"></div>
+  <div class="chips" id="chips"></div>
+
+  <div class="bt">
+    <label for="bt">Banho &amp; Tosa (opcional)</label>
+    <div class="money"><span>R$</span><input id="bt" inputmode="decimal" autocomplete="off" placeholder="0,00"></div>
+    <div class="hint" id="btHint"></div>
+  </div>
+</section>
+
+<style>
+.res{margin-top:16px;background:var(--deep);color:#fff;border-radius:20px;padding:22px 20px;position:relative;overflow:hidden}
+.res::after{content:"";position:absolute;right:-40px;top:-40px;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.06)}
+.res small{display:block;font-size:14px;opacity:.85}
+.big{font-size:clamp(44px,12vw,68px);line-height:1;color:var(--yel);margin:4px 0 2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.row div{background:rgba(255,255,255,.08);border-radius:14px;padding:12px}
+.row b{display:block;font-size:26px;line-height:1.1}
+.row span{font-size:13px;opacity:.85}
+.cart{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin-top:18px}
+.cart i{height:30px;border-radius:6px;background:rgba(255,255,255,.12);position:relative;overflow:hidden}
+.cart i em{position:absolute;inset:0 auto 0 0;background:var(--yel);transition:width .5s ease}
+.cartlbl{display:flex;justify-content:space-between;font-size:12px;opacity:.8;margin-top:4px}
+.msg{margin-top:16px;font-size:17px;font-weight:600;line-height:1.4}
+.msg mark{background:none;color:var(--yel)}
+</style>
+<section class="res" aria-live="polite">
+  <small>Desconto que o cliente ganha hoje</small>
+  <div class="big num" id="desc">R$ 10,00</div>
+  <small id="descSub"></small>
+  <div class="cart" id="cart" aria-hidden="true"></div>
+  <div class="cartlbl"><span>Parcela 1</span><span id="cartTxt"></span><span>12</span></div>
+  <div class="row">
+    <div><b class="num" id="parc">1,4</b><span id="parcSub">parcelas quitadas</span></div>
+    <div><b class="num" id="sobra">R$ 3,10</b><span id="sobraSub">a mais que a parcela</span></div>
+  </div>
+  <p class="msg" id="msg"></p>
+</section>
+
+<style>
+.pitch{margin-top:16px}
+.pitch h2,.tab h2{font-size:18px;margin:0 0 8px}
+.quote{background:var(--bg);border-left:4px solid var(--yel);border-radius:10px;padding:14px;font-size:16px}
+.copy{margin-top:10px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--blue);color:#fff;font-weight:800;cursor:pointer}
+.copy:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+.be{margin-top:14px;display:flex;gap:12px;align-items:center;font-size:15px}
+.be b{font-size:30px;color:var(--blue);white-space:nowrap}
+:root[data-theme=dark] .be b{color:var(--yel)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .be b{color:var(--yel)}}
+</style>
+<section class="card pitch">
+  <h2>Frase pronta para o cliente</h2>
+  <div class="quote" id="quote"></div>
+  <button class="copy" id="copy" type="button">Copiar frase</button>
+  <div class="be"><b class="num" id="be">R$ 69</b><span id="beTxt"></span></div>
+</section>
+
+<style>
+.tab{margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:var(--mut);font-weight:600}
+tr.on td{background:color-mix(in srgb,var(--yel) 25%,transparent);font-weight:800}
+.note{font-size:13px;color:var(--mut);margin-top:12px}
+</style>
+<section class="card tab">
+  <h2 id="tabT">Tabela rápida</h2>
+  <div style="overflow-x:auto"><table><thead><tr><th>Compra</th><th>Desconto</th><th>Parcelas pagas</th></tr></thead><tbody id="tb"></tbody></table></div>
+  <p class="note">Valores do site do Clubz em dez/2026: 10% OFF em produtos nos níveis pagos; Banho &amp; Tosa com 10% (Prata), 20% (Ouro) e 30% (Diamante). Confira sempre as regras e exceções vigentes nos termos do Clubz.</p>
+</section>
+</main>
+
+<script>
+{
+const L=[
+ {id:'prata',n:'Prata',p:6.90,off:.10,bt:.10},
+ {id:'ouro',n:'Ouro',p:12.90,off:.10,bt:.20},
+ {id:'diamante',n:'Diamante',p:24.90,off:.10,bt:.30}
+];
+const $=id=>document.getElementById(id);
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const n1=v=>v.toLocaleString('pt-BR',{maximumFractionDigits:1,minimumFractionDigits:v%1?1:0});
+const parse=s=>{s=String(s).trim().replace(/[^\d,.]/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)&&v>0?v:0};
+let cur=L[0];
+try{const s=localStorage.getItem('clubzLvl');const f=L.find(x=>x.id===s);if(f)cur=f}catch(e){}
+
+$('lvl').innerHTML=L.map(l=>`<button type="button" data-id="${l.id}" aria-pressed="false"><b>${l.n}</b><span>12x ${brl(l.p)}</span></button>`).join('');
+$('chips').innerHTML=[80,100,150,200,300,500].map(v=>`<button type="button" data-v="${v}">R$ ${v}</button>`).join('');
+$('cart').innerHTML=Array.from({length:12},()=>'<i><em style="width:0"></em></i>').join('');
+
+function calc(){
+  const v=parse($('val').value), b=parse($('bt').value);
+  const dP=v*cur.off, dB=b*cur.bt, d=dP+dB;
+  const q=d/cur.p, full=Math.floor(q+1e-9);
+  document.querySelectorAll('#lvl button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.id===cur.id));
+  $('btHint').textContent=`No ${cur.n}: ${Math.round(cur.bt*100)}% OFF no Banho & Tosa`;
+  $('desc').textContent=brl(d);
+  $('descSub').textContent=b?`${brl(dP)} em produtos + ${brl(dB)} no Banho & Tosa`:`${Math.round(cur.off*100)}% OFF em ${brl(v)} de produtos`;
+  $('parc').textContent=n1(Math.floor(q*10)/10);
+  $('parcSub').textContent=`de ${brl(cur.p)} quitada${q>=2?'s':''}`;
+  const rest=d-full*cur.p;
+  if(full>=1){$('sobra').textContent=brl(rest);$('sobraSub').textContent='de sobra para a próxima parcela'}
+  else{$('sobra').textContent=brl(cur.p-d);$('sobraSub').textContent='para quitar a 1ª parcela'}
+  [...$('cart').children].forEach((c,i)=>{c.firstChild.style.width=Math.max(0,Math.min(1,q-i))*100+'%'});
+  const anual=cur.p*12, pctAno=Math.min(100,d/anual*100);
+  $('cartTxt').textContent=`${Math.round(pctAno)}% do ano pago`;
+  let m;
+  if(!d) m='Digite o valor da compra para ver o retorno.';
+  else if(full>=12) m=`Só nesta compra o cliente <mark>paga o ano inteiro</mark> do Clubz ${cur.n} e ainda sobra ${brl(d-anual)}.`;
+  else if(full>=1) m=`Com ${brl(d)} de desconto, o cliente <mark>quita ${full} parcela${full>1?'s':''}</mark> do Clubz ${cur.n} nesta compra.`;
+  else m=`Com ${brl(d)} de desconto, o cliente já paga <mark>${Math.round(q*100)}% da parcela</mark> de ${brl(cur.p)}.`;
+  $('msg').innerHTML=m;
+  const be=cur.p/cur.off;
+  $('quote').textContent=d?`Nesta compra de ${brl(v+b)}, com o Clubz ${cur.n} você economizaria ${brl(d)} agora. ${full>=1?`Isso já paga ${full} parcela${full>1?'s':''} de ${brl(cur.p)} do clube`:`Isso já cobre ${Math.round(q*100)}% da parcela de ${brl(cur.p)}`}. E comprando a partir de ${brl(be)} por mês aqui, o Clubz se paga sozinho todo mês.`:'';
+  $('be').textContent=brl(be).replace(',00','');
+  $('beTxt').textContent=`Compras por mês a partir deste valor já pagam a parcela do Clubz ${cur.n}.`;
+  $('tabT').textContent=`Tabela rápida · Clubz ${cur.n} (${brl(cur.p)}/mês)`;
+  $('tb').innerHTML=[50,69,80,100,120,150,200,250,300,400,500].map(x=>{const dd=x*cur.off,qq=dd/cur.p;return `<tr class="${Math.abs(x-v)<.01?'on':''}"><td>${brl(x)}</td><td>${brl(dd)}</td><td>${n1(Math.floor(qq*10)/10)}</td></tr>`}).join('');
+}
+$('lvl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cur=L.find(l=>l.id===b.dataset.id);try{localStorage.setItem('clubzLvl',cur.id)}catch(err){}calc()});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('val').value=b.dataset.v;calc()});
+$('val').addEventListener('input',calc);$('bt').addEventListener('input',calc);
+$('val').addEventListener('focus',e=>e.target.select());
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('quote').textContent);$('copy').textContent='Copiado!'}catch(e){$('copy').textContent='Selecione e copie a frase'}setTimeout(()=>$('copy').textContent='Copiar frase',1800)});
+calc();
+}
+</script>
+</body>
+</html>
